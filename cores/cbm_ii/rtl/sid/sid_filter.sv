@@ -123,11 +123,11 @@ end
 
 
 // Filter
+reg signed [17:0] vi = 0;   // wide-scale (signal<<2) input for 18-bit state
+reg signed [15:0] vd = 0;
+
 always @(posedge clk) begin
 	reg [10:0] _1_Q_lsl10;
-
-	reg signed [17:0] vi = 0;   // wide-scale (signal<<2) input for 18-bit state
-	reg signed [15:0] vd = 0;
 
 	case (state)
 		2:	begin

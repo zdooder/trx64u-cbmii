@@ -41,6 +41,11 @@ wire test_ctrl     = control[3];
 wire ringmod_ctrl  = control[2];
 wire sync_ctrl     = control[1];
 
+reg  [23:0] oscillator;
+reg  [7:0]  wave_out;
+reg signed [21:0] dca_out;
+wire [7:0] envelope;
+
 // Signal Assignments
 assign osc_msb_out = oscillator[23];
 assign voice_out   = dca_out;
@@ -48,7 +53,6 @@ assign osc_out     = wave_out;
 assign env_out     = envelope;
 
 // Envelope Instantiation
-wire [7:0] envelope;
 sid_envelope adsr
 (
 	.clock(clock),
@@ -61,7 +65,6 @@ sid_envelope adsr
 );
 
 // Phase Accumulating Oscillator
-reg  [23:0] oscillator;
 reg         osc_msb_in_prv;
 always @(posedge clock) begin
 	reg test_delay;
@@ -79,7 +82,6 @@ assign acc_t = {oscillator[23], oscillator[22:12] ^ {11{~control[5] & ((ringmod_
 reg [11:0] noise;
 reg [11:0] saw_tri;
 reg        pulse;
-reg [7:0]  wave_out;
 always @(posedge clock) begin
 	reg clk, clk_d;
 	reg osc_edge;
@@ -175,7 +177,6 @@ sid_dac #(.BITS (8)) envelope_dac
 always @(posedge clock) if(ce_1m) wave_out <= norm[11:4] | comb;
 
 // DAC with floating input simulation
-reg signed [21:0] dca_out;
 always @(posedge clock) begin
 	reg        [23:0] keep_cnt;
 	reg signed  [8:0] env_dac;

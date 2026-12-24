@@ -9,8 +9,10 @@ src/, sid/, t65/, mos6551/ (vendored from MiSTer CBM-II)
     src/cbm2_buslogic.sv Procedural outputs declared as reg for Vivado.
     src/misc.sv          Altera altsyncram wrappers replaced by inferred block RAM.
     sid/sid_top.sv       Waveform table copies declared as reg; filter signals declared before use.
-    sid/sid_filter.sv    Function arguments declared as input for Vivado.
-    sid/sid_tables.sv    Function arguments declared as input for Vivado.
+    sid/sid_filter.sv    Function arguments declared as input for Vivado; filter temps kept static.
+    sid/sid_tables.sv    Function arguments declared as input for Vivado; tables declared before use.
+    sid/sid_voice.sv     Signals declared before the output assigns that read them.
+    sid/sid_dac.sv       Ports and internals given explicit net/variable types for Vivado.
     ieee_drive/*.sv      Port-list widths use parameters declared in the module header;
                          signals declared before use; clock-divider accumulators kept static.
   cbm2_keyboard.vhd is kept for the matrix comment and is not in the build.

@@ -42,23 +42,21 @@
 // very accurately matched R and 2R resistors (2R/R = 2.00).
 // ----------------------------------------------------------------------------
 
-`default_nettype none
-
 module sid_dac #(
     parameter  BITS       = 12,
     parameter  _2R_DIV_R  = 2.20,
     parameter  TERM       = 0
 )(
-    input  logic [BITS-1:0] vin,
-    output logic [BITS-1:0] vout
+    input  wire [BITS-1:0] vin,
+    output reg  [BITS-1:0] vout
 );
     localparam SCALEBITS  = 4;
     localparam MSB        = BITS+SCALEBITS-1;
 
-    logic [MSB:0] bitval[BITS];
+    reg [MSB:0] bitval[BITS];
 
-    logic [MSB:0] bitsum[BITS];
-	 logic [BITS-1:0] bit1 = 1;
+    reg [MSB:0] bitsum[BITS];
+	 wire [BITS-1:0] bit1 = 1;
 
 	 generate 
 		 // Sum values for all set bits, adding 0.5 for rounding by truncation.
