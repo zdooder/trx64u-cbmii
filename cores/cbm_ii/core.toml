@@ -6,7 +6,7 @@ version      = "0.0.1"
 experimental = true
 features     = "jtag"
 defs         = ""
-vhdl2008     = true
+vhdl2008     = false
 rtl          = [
     "rtl/t65/T65_Pack.vhd",
     "rtl/t65/T65_ALU.vhd",

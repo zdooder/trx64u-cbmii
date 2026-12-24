@@ -153,6 +153,7 @@ module cbm_ii_core (
     wire [3:0] w_sel;
     wire [15:0] w_ai;
     wire [7:0] w_di, w_do;
+    wire        mem_ready;
 
     cbm_ii_win win (
         .clk(sys_clk),
@@ -175,7 +176,7 @@ module cbm_ii_core (
     wire        dr_wr = w_wr & w_hit & w_rom & (w_sel[3:2] == 2'b01);
 
     assign w_do = (w_rom && w_sel >= 4'd4) ? 8'hFF : win_rdata;
-    wire mem_ready = (w_rom && w_sel >= 4'd4) | ~w_hit | win_ack | ~port_req;
+    assign mem_ready = (w_rom && w_sel >= 4'd4) | ~w_hit | win_ack | ~port_req;
 
     reg       req_q = 1'b0;
     reg [7:0] rd_hold = 8'd0;

@@ -40,10 +40,9 @@ assign button = ps2_mouse[1:0];
 
 reg [5:0] x;
 reg [5:0] y;
+reg old_status;
 
 always @(posedge clk_sys) begin
-	reg old_status;
-	
 	old_status <= ps2_mouse[24];
 
 	if(reset) begin
