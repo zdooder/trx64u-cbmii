@@ -1,16 +1,56 @@
-# The CBM-II core: a test picture on HDMI and the A/V port, its own app, network and USB/SD through the base, no drive.
-# One flat table: the large-core build (tools/build.sh reads features, defs, rtl, vhdl2008, include_dirs, data_files), the pack
-# (tools/pack_core.sh reads name, version, short, icon, install_dir, install_stage).
+# The CBM-II core. The machine RTL is MiSTer CBM-II. The model wired today is the Professional profile (VIC-II); other CBM-II models belong in this same core.
 id           = "cbm_ii"
-name         = "CBM-II"                 # the .cor manifest's name; app/desc.toml [core] name is the same text
-short        = "CBMI"
+name         = "CBM-II"
+short        = "CBM2"
 version      = "0.0.1"
 experimental = true
-# the files the gateware reads besides this core's own: the rows of stage.toml (stage path = file of this repository; the build stages each
-# into build/cbm_ii/stage/). Only the files stage.toml and this table name are built.
-# the host's build switches: features = the host blocks besides the core (uci, jtag, streams), defs = Verilog defines for the whole design.
 features     = "jtag"
 defs         = ""
-# the core's own RTL besides layer2_cbm_ii.v, read in this order by the build
-rtl          = ["rtl/cbm_ii_regs.v", "rtl/cbm_ii_pixw.v", "rtl/cbm_ii_dots.v", "rtl/cbm_ii_clk_load.v", "rtl/cbm_ii_video.v", "rtl/cbm_ii_jrd.v"]
+vhdl2008     = true
+rtl          = [
+    "rtl/t65/T65_Pack.vhd",
+    "rtl/t65/T65_ALU.vhd",
+    "rtl/t65/T65_MCode.vhd",
+    "rtl/t65/T65.vhd",
+    "rtl/src/cpu_6509.vhd",
+    "rtl/src/fpga64_rgbcolor.vhd",
+    "rtl/src/video_vicII_656x.vhd",
+    "rtl/src/video_sync_vic.vhd",
+    "rtl/src/mc6845.vhd",
+    "rtl/ieee_drive/types.sv",
+    "rtl/ieee_drive/ieee_drive.sv",
+    "rtl/ieee_drive/ieee_misc.sv",
+    "rtl/ieee_drive/ieeedrv_drv.sv",
+    "rtl/ieee_drive/ieeedrv_logic.sv",
+    "rtl/ieee_drive/ieeedrv_step.sv",
+    "rtl/ieee_drive/ieeedrv_track.sv",
+    "rtl/ieee_drive/ieeedrv_trkgen.sv",
+    "rtl/ieee_drive/M6532.sv",
+    "rtl/ieee_drive/ieeedrv_via6522.v",
+    "rtl/src/cbm2_main.sv",
+    "rtl/src/cbm2_buslogic.sv",
+    "rtl/src/misc.sv",
+    "rtl/src/mos_tpi.sv",
+    "rtl/src/video_sync_crtc.sv",
+    "rtl/sid/sid_top.sv",
+    "rtl/sid/sid_voice.sv",
+    "rtl/sid/sid_tables.sv",
+    "rtl/sid/sid_filter.sv",
+    "rtl/sid/sid_envelope.sv",
+    "rtl/sid/sid_dac.sv",
+    "rtl/trx/cbm_ii_dblk.v",
+    "rtl/trx/cbm_ii_ieee.sv",
+    "rtl/trx/cbm_ii_core.sv",
+    "rtl/src/mos6526.v",
+    "rtl/src/c1351.v",
+    "rtl/mos6551/uart_6551.v",
+    "rtl/mos6551/6551tx.v",
+    "rtl/mos6551/6551rx.v",
+    "rtl/trx/cbm_ii_keys.v",
+    "rtl/trx/cbm_ii_ram.v",
+    "rtl/trx/cbm_ii_win.v",
+    "rtl/trx/cbm_ii_regs.v",
+    "rtl/cbm_ii_pixw.v",
+    "rtl/cbm_ii_clk_load.v",
+]
 icon         = "logo/icon.rgb565"

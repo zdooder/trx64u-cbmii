@@ -1,7 +1,10 @@
 # CBM-II
 
-A TRX64 MultiCore core for c64u (xc7a50tfgg484-1), made with `trx64mc-cli init` (profile standard). Everything in this repository is
-yours: change the HDL, the app, the scripts and the workflow as you need. Nothing here reads core-example or any other checkout.
+A TRX64 MultiCore core for c64u (xc7a50tfgg484-1). The core id is `cbm_ii`. The machine is the Commodore CBM-II family; the profile wired today is the Professional machine with VIC-II. Other CBM-II models belong in this same core.
+
+ROMs are not in this repository. Supply MiSTer `boot0.rom` or the VICE BASIC, KERNAL and character parts in the core's ROM folder.
+
+The project was made with `trx64mc-cli init` (profile standard). Everything in this repository is yours: change the HDL, the app, the scripts and the workflow as you need. Nothing here reads core-example or any other checkout.
 
 | Path | What it is |
 |---|---|

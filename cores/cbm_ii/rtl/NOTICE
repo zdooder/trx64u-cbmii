@@ -1,0 +1,16 @@
+cores/cbm_ii/rtl - licences and origin
+
+src/, sid/, t65/, mos6551/ (vendored from MiSTer CBM-II)
+  Origin: https://github.com/MiSTer-devel/CBM-II_MiSTer (Erik Scheffers), copied 2026-12-24 from the local tree CBM-II_MiSTer.
+  Licence: GNU General Public License version 2, text in COPYING. SID files: CERN-OHL-S v2, as written in their headers.
+  Modified for this project:
+    src/cbm2_main.sv     PS/2 keyboard replaced by cbm_ii_keys (USB / C64 matrix); ports key_matrix and c64_keys.
+    src/misc.sv          Altera altsyncram wrappers replaced by inferred block RAM.
+  cbm2_keyboard.vhd is kept for the matrix comment and is not in the build.
+
+ieee_drive/
+  GPL-2, Erik Scheffers. M6532.sv is Creative Commons Attribution-NonCommercial 4.0.
+
+trx/ glue (cbm_ii_*.v) and layer2_cbm_ii.v are written for this project, GPL-3.0-or-later.
+
+Not vendored: no BASIC, KERNAL, character or drive ROM bytes. Supply boot0.rom or the VICE parts beside the core.

@@ -3,13 +3,13 @@
 # The CBM-II core as its app sees it in ue2emu (the layout of MultiCore's cores/ddt_novic/app/ue2emu.toml): the ID word and the reset values of
 # the register block (cores/cbm_ii/rtl/cbm_ii_regs.v with the parameters of cores/cbm_ii/layer2_cbm_ii.v), the hand-over page the round starts it with.
 name = "cbm_ii"
-id = "CBMI"                  # layer2_cbm_ii.v ID 32'h494D4243, byte 0 first
+id = "CBM2"                  # layer2_cbm_ii.v ID 32'h494D4243, byte 0 first
 board = "multicore"          # the ICAP loader answers 0x7A: the multicore profile, "Return to host menu"
 
 [regs]
 0x0A0 = 0x00                 # CTRL (cbm_ii_regs.v, reset 0x00): no reset hold (the app's init hook sets it, its release hook clears it)
-0x0A1 = 0x00                 # VMODE: the 50 Hz raster
-0x0A2 = 0x00                 # PICTURE: pattern 0, the colour bars
+0x0A5 = 0x01                 # HZ: PAL 50 Hz
+0x0A7 = 0x00                 # RAMSZ: 128 KiB
 0x0C6 = 0xC0                 # FB_BASE 0x01C00000 (cbm_ii_regs.v, its reset value)
 0x0C7 = 0x01
 0x0CA = 0x10                 # FB_STRIDE 0x00100000

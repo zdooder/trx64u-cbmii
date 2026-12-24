@@ -1,14 +1,8 @@
-# Made from the example core's file (cores/example/app/desc.toml). Owned by this core, yours to change; it is not part of the host contract.
-# What this file fixes: a 352 x 200 RGB565 picture ([video] w and h: the frame writer's COLS and LINES, the register block's PIX_W and GEOM_LINES), shown 3 x 3
-# for 1920 x 1080, four buffers at the reset values of FB_BASE and FB_STRIDE.
-#
-# The description of the CBM-II core (record 6 of its .cor, compiled by the SDK's tools/descrec.py): its identity, the library that is its
-# code, the picture, Freeze, the menu. The registers are named as "block.property" of gateware.toml. `bin/menusim --desc app/desc.toml` of the
-# SDK shows the menu on the Mac.
+# CBM-II. The library cores/cbm_ii/app/lib/cbm_ii.cc holds the hooks, ROM loads and disk mounts.
 toml_a = "gateware.toml"
 
 [core]
-id = "CBMI"
+id = "CBM2"
 name = "CBM-II"
 title = "CBM-II"
 short_title = "CBM_II"
@@ -16,16 +10,15 @@ folder = "cbm_ii"
 store = "CBM-II Settings"
 min_contract = 1
 reset_ms = 20
-hooks = "cbm_ii"             # the code of the core is the library cbm_ii (lib/cbm_ii.cc): it exports the core hooks
-caps = []                     # no drive, no cartridge, no medium of the core's own: the machine runs from power-up
+hooks = "cbm_ii"
+caps = []
 
-# 352 x 200 shown 3 x 3 (1056 x 600), centred on 1920 x 1080; the buffers are the reset values of FB_BASE / FB_STRIDE (cores/cbm_ii/rtl/cbm_ii_regs.v)
 [video]
-w = 352
-h = 200
-scale = 3
-x0 = 432
-y0 = 240
+w = 384
+h = 272
+scale = 2
+x0 = 576
+y0 = 268
 fb_base = "video.fb_base.reset"
 fb_stride = "video.fb_stride.reset"
 nbuf = 4
@@ -39,18 +32,58 @@ reg_status = "machine.status"
 mask = 0x02
 timeout_ms = 200
 
-# ---- the one page of the core: the test picture (PICTURE b1:0, cores/cbm_ii/rtl/cbm_ii_video.v); it changes at once. A reg_bind register is written
-# whole, from the settings bound to it, so PICTURE holds nothing else (the reset hold is in CTRL, the 60 Hz raster in VMODE)
-[[core_setting]]
-key = "Test picture"
-group = "video"
-values = ["Colour bars", "Grid", "Gradient", "Checkerboard"]
-when = "live"
-reg_bind = { reg = "machine.picture", shift = 0, mask = 3 }
+[[rom]]
+role = "Boot"
+names = ["boot0.rom", "boot.rom", "p500.rom"]
+sizes = [45056]
+set = 1
+put_op = "cbm_ii.put_boot"
 
-# ---- the System Mode of the host's outputs (HDMI and the A/V port) and the raster that goes with it: the operation cbm_ii.set_system
-# (lib/cbm_ii.cc) asks the host for the 50 or 60 Hz HDMI row (picture_set_system) and sets VMODE b0 (the 60 Hz raster, layer2_cbm_ii.v).
-# The value is the System Mode: 0 PAL, 1 NTSC, 2 PAL-60. The base applies it at every start, before the start hook (core-example #8).
+[[rom]]
+role = "BASIC"
+names = ["basic.500", "basic-901234-02.bin", "basic.bin", "basic"]
+sizes = [16384]
+set = 2
+put_op = "cbm_ii.put_basic"
+
+[[rom]]
+role = "KERNAL"
+names = ["kernal.500", "kernal.bin", "kernal"]
+sizes = [8192]
+set = 2
+put_op = "cbm_ii.put_kernal"
+
+[[rom]]
+role = "Characters"
+names = ["characters.500", "chargen.500", "characters.bin", "chargen"]
+sizes = [4096]
+set = 2
+put_op = "cbm_ii.put_char"
+
+[[rom]]
+role = "4040 DOS"
+names = ["dos4040-901468-14-16.bin", "dos4040.bin"]
+sizes = [12288]
+put_op = "cbm_ii.put_dos4040"
+
+[[rom]]
+role = "4040 controller"
+names = ["ctl4040.bin", "4040-controller.bin"]
+sizes = [2048]
+put_op = "cbm_ii.put_ctl4040"
+
+[[rom]]
+role = "8250 DOS"
+names = ["dos1001-901887+8-01.bin", "dos8250.bin", "dos1001", "dos1001.bin"]
+sizes = [16384]
+put_op = "cbm_ii.put_dos8250"
+
+[[rom]]
+role = "8250 controller"
+names = ["ctl8250.bin", "8250-controller.bin"]
+sizes = [2048]
+put_op = "cbm_ii.put_ctl8250"
+
 [[core_setting]]
 key = "Video system"
 group = "video"
@@ -58,12 +91,77 @@ values = ["PAL (50 Hz)", "NTSC (60 Hz)", "PAL-60 (60 Hz)"]
 when = "live"
 apply = "cbm_ii.set_system"
 
-# ---- tasks
-[[task]]
-label = "Save picture to file"
-op = "cbm_ii.save"
+[[core_setting]]
+key = "RAM (at next reset)"
+label = "RAM"
+values = ["128 KiB", "256 KiB", "896 KiB"]
+default = 0
+when = "reset"
+reg_bind = { reg = "machine.ramsz", mask = 3 }
+
+[[core_setting]]
+key = "Drive 8 (at next reset)"
+label = "Drive"
+values = ["Off", "4040 (D64)", "8250 (D80, D82)"]
+when = "reset"
+reg_bind = { reg = "drive.ctl", mask = 3, bytes = [0, 3, 1] }
 
 [[task]]
 label = "Reset"
 op = "machine.cold_reset"
 closes_menu = true
+
+[[task]]
+label = "Reload ROMs, reset"
+op = "machine.reload_roms"
+closes_menu = true
+
+[[media]]
+name = "Drive 8"
+state = "cbm_ii.drive8"
+eject_op = "cbm_ii.eject_d0"
+exts = ".d64,.d80,.d82"
+mount = "Mount in Drive 8"
+
+[[media]]
+name = "Drive 8.1"
+state = "cbm_ii.drive81"
+eject_op = "cbm_ii.eject_d1"
+exts = ".d64,.d80,.d82"
+mount = "Mount in Drive 8.1"
+
+[[filetype]]
+ext = ".d64"
+  [[filetype.action]]
+  label = "Mount in Drive 8"
+  op = "cbm_ii.mount_d0"
+  bind = [ { arg = "path", file = true } ]
+  [[filetype.action]]
+  label = "Mount in Drive 8.1"
+  op = "cbm_ii.mount_d1"
+  bind = [ { arg = "path", file = true } ]
+
+[[filetype]]
+ext = ".d80"
+  [[filetype.action]]
+  label = "Mount in Drive 8"
+  op = "cbm_ii.mount_d0"
+  bind = [ { arg = "path", file = true } ]
+  [[filetype.action]]
+  label = "Mount in Drive 8.1"
+  op = "cbm_ii.mount_d1"
+  bind = [ { arg = "path", file = true } ]
+
+[[filetype]]
+ext = ".d82"
+  [[filetype.action]]
+  label = "Mount in Drive 8"
+  op = "cbm_ii.mount_d0"
+  bind = [ { arg = "path", file = true } ]
+  [[filetype.action]]
+  label = "Mount in Drive 8.1"
+  op = "cbm_ii.mount_d1"
+  bind = [ { arg = "path", file = true } ]
+
+[mount]
+names = ["Drive 8", "Drive 8.1"]
