@@ -24,7 +24,8 @@ port(
 	hsync_out : out std_logic;
 	vsync_out : out std_logic;
 	hblank : out std_logic;
-	vblank : out std_logic
+	vblank : out std_logic;
+	ce_pix : out std_logic
 );
 end;
 
@@ -36,6 +37,11 @@ architecture struct of video_sync_vic is
 	signal hsync_r0 : std_logic;
 
 begin
+
+	-- One pixel every four clocks. clk_cnt is updated on the falling edge, so this
+	-- strobe is high for the rising edge that advances the dot and the blanks.
+	ce_pix <= '1' when clk_cnt = "00" else '0';
+
 
 process(clk32)
 	variable  dot_count : integer range 0 to 1023 := 0;

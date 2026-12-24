@@ -81,6 +81,8 @@ module cbm_ii_pixw #(
     reg [1:0]   ln_wb = 2'd0;
     reg         ln_half = 1'b0;
     reg         waiting_last = 1'b0;
+    reg         saw_line = 1'b0;                      // this frame handed at least one line to the ui side
+    reg         frame_closed = 1'b0;                  // frame-done already armed for this frame
     wire        ack_tgl;
     (* ASYNC_REG = "TRUE" *) reg [1:0] ack_s = 2'b00;
     assign quiet = (ack_s[1] == ln_tgl);
@@ -109,7 +111,10 @@ module cbm_ii_pixw #(
                 row_n = ly_n;
             end else cap_n = 1'b0;
         end
-        if (!hblank) begin
+        // PAL shows 382 dots, NTSC more. A row is COLS pixels, so a short line is
+        // padded with the last colour after hblank starts. Without that pad the
+        // line never reaches COLS and the frame writer stops.
+        if (!hblank || (cap_n && x_n < COLS)) begin
             if (cap_n && x_n < COLS) begin
                 pix_cap = 1'b1;
                 pk_n = pk_n + 3'd1;
@@ -126,7 +131,7 @@ module cbm_ii_pixw #(
         ack_s <= {ack_s[0], ack_tgl};
         if (dotst) begin
             hb_d <= hblank; vb_d <= vblank;
-            if (fs) begin fwb <= fcnt; fcnt <= fcnt + 2'd1; waiting_last <= 1'b0; end
+            if (fs) begin fwb <= fcnt; fcnt <= fcnt + 2'd1; waiting_last <= 1'b0; saw_line <= 1'b0; frame_closed <= 1'b0; end
             if (pix_cap) begin
                 acc <= {rgb565, acc[127:16]};
                 if (pk_n == 3'd0) lb[{half, grp}] <= {rgb565, acc[127:16]};
@@ -139,7 +144,18 @@ module cbm_ii_pixw #(
                 ln_row <= row_n; ln_wb <= fwb; ln_half <= half;
                 half <= ~half;
                 cap <= 1'b0;
-                if (row_n == LINES - 1) waiting_last <= 1'b1;
+                saw_line <= 1'b1;
+                if (row_n == LINES - 1) begin
+                    waiting_last <= 1'b1;
+                    frame_closed <= 1'b1;
+                end
+            end
+            // PAL shows 270 lines and the buffer is 272. The frame ends at vblank
+            // so the host still sees a completed picture. A frame that already
+            // filled LINES rows is closed by that last row, not again here.
+            if (fe && (saw_line || last_word) && !frame_closed && !(last_word && row_n == LINES - 1)) begin
+                waiting_last <= 1'b1;
+                frame_closed <= 1'b1;
             end
         end
         // frame done: the last line is written (acknowledged by the ui side)

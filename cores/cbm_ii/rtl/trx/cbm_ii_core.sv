@@ -223,20 +223,21 @@ module cbm_ii_core (
         .chrgen_wr(1'b0), .chrgen_addr(14'd0), .chrgen_data(8'd0)
     );
 
-    wire hblank, vblank;
+    wire hblank, vblank, ce_pix;
     video_sync_vic sync (
         .clk32(clk_m), .reset(rst_m), .pause(hold),
         .hsync(hsync), .vsync(vsync), .ntsc(~hz50_s), .ntscOld(1'b0), .wide(1'b0),
-        .hsync_out(), .vsync_out(), .hblank(hblank), .vblank(vblank)
+        .hsync_out(), .vsync_out(), .hblank(hblank), .vblank(vblank), .ce_pix(ce_pix)
     );
 
-    // 382 visible PAL dots, capture 384 x 272 (COLS multiple of 8). One pixel per machine clock while not blank.
+    // VIC-II and video_sync_vic advance one pixel every four machine clocks.
+    // The writer stores one sample per pixel. PAL shows 382 dots; the row is 384.
     wire [15:0] rgb565 = {vr[7:3], vg[7:2], vb[7:3]};
     wire        pw_quiet, frame_tgl;
     wire [7:0]  fb_latest, fb_seq;
     wire [15:0] fb_over;
     cbm_ii_pixw #(.COLS(384), .LINES(272)) pixw (
-        .sys_clk(clk_m), .sys_rst(sys_rst), .dotst(1'b1), .rgb565(rgb565), .hblank(hblank), .vblank(vblank),
+        .sys_clk(clk_m), .sys_rst(sys_rst), .dotst(ce_pix), .rgb565(rgb565), .hblank(hblank), .vblank(vblank),
         .quiet(pw_quiet), .frame_tgl(frame_tgl), .latest(fb_latest), .seq(fb_seq), .overruns(fb_over),
         .fb_base(fb_base), .fb_stride(fb_stride),
         .ui_clk(ui_clk), .ui_rst(ui_rst),

@@ -18,6 +18,7 @@ src/, sid/, t65/, mos6551/ (vendored from MiSTer CBM-II)
     src/mos6526.v        Block-local regs moved to module scope for Verilog-2001.
     src/c1351.v          Block-local reg moved to module scope for Verilog-2001.
     src/cpu_6509.vhd     Direct T65 instantiation written as entity work.T65 for Vivado.
+    src/video_sync_vic.vhd  ce_pix output: one strobe per VIC pixel, every four clocks.
   cbm2_keyboard.vhd is kept for the matrix comment and is not in the build.
 
 ieee_drive/
