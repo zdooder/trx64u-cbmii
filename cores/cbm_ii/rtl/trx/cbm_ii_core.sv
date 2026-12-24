@@ -324,7 +324,7 @@ module cbm_ii_core (
     reg [31:0] jd;
     always @* begin
         case (dbg_addr[3:0])
-            4'h0: jd = 32'h494D4243;
+            4'h0: jd = 32'h324D4243;
             4'h1: jd = {24'd0, stall, ctrl_s2[1], halt_req, sys_rst, ctrl_s2[0], reset_req, hold, rst_m};
             4'h2: jd = {16'd0, frames};
             4'h3: jd = {7'd0, ram_addr};
