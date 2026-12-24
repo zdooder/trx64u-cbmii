@@ -1,0 +1,11 @@
+# Repository settings (the sections core-example's tools/trx64cfg.py knows; a missing key takes its default).
+[fork]
+name = "CBM-II"
+cores = ["cbm_ii"]
+
+[vivado]
+host = "none"
+image = "vivado-env:2024.1"
+
+[registry]
+publish = false

@@ -1,0 +1,18 @@
+# The answers this project was made from (trx64mc-cli init, schema 1). They replay the creation only; later changes go
+# through the project's files and trx64mc-cli update.
+schema = 1
+id = "cbm_ii"
+name = "CBM-II"
+target = "c64u"
+profile = "standard"
+components = ["cpus/cpu-6502n-gideon", "drives-and-buses/bus-iec", "drives-and-buses/drive-1541-gideon", "host-platform/av-port", "host-platform/gideon-command-interface", "host-platform/gideon-ethernet-rmii", "host-platform/gideon-io-misc", "host-platform/gideon-ip-library", "host-platform/gideon-nano-cpu", "host-platform/gideon-rvlite-cpu", "host-platform/gideon-usb2-host", "host-platform/hdmi-hdl-util", "host-platform/large-core-host", "host-platform/vivado-build-lib", "io-chips/io-via6522", "trx-services/dma-window", "trx-services/drive-debug", "trx-services/timewarp-ring", "trx-services/trx-register-io"]
+app = "standard"
+ci = "github"
+git = true
+kit = "kit-0.1.0"
+sdk = "sdk-0.7.5"
+hdl = ""
+app_source = ""
+cli = "0.1.0"
+
+[bindings]
