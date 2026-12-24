@@ -88,7 +88,7 @@ module cbm2_main (
    input        [7:0] chrgen_data
 );
 
-typedef enum bit[4:0] {
+typedef enum logic [4:0] {
 	CYCLE_EXT0, CYCLE_EXT1, CYCLE_EXT2, CYCLE_EXT3,
    CYCLE_CPU0, CYCLE_CPU1, CYCLE_CPU2, CYCLE_CPU3,
    CYCLE_EXT4, CYCLE_EXT5, CYCLE_EXT6, CYCLE_EXT7,
@@ -100,11 +100,34 @@ typedef enum bit[4:0] {
 localparam sysCycle_t PHASE_START = CYCLE_EXT0;
 wire [4:0] PHASE_END   = model ? CYCLE_VID5 : CYCLE_VID3;
 
-wire sysCycle_t sysCycle;
-reg  sysCycle_t preCycle;
+// Plain 5-bit counters: Vivado rejects arithmetic assigned back to an enum variable.
+wire [4:0] sysCycle;
+reg  [4:0] preCycle;
 reg        reset = 0;
 reg        sysEnable;
 reg        sys2MHz;
+reg [2:0]  rfsh_cycle = 0;
+reg        phase;
+
+reg [11:0] vidDi;
+reg        cs_ram;
+reg        cs_vic;
+reg        cs_crtc;
+reg        cs_sid;
+reg        cs_ipcia;
+reg        cs_cia;
+reg        cs_acia;
+reg        cs_tpi1;
+reg        cs_tpi2;
+reg        procvid;
+reg [24:0] systemAddr;
+reg        cpuWe;
+reg [7:0]  cpuDo;
+
+wire [7:0] tpi1_pao;
+wire [7:0] tpi1_pco;
+wire       ieee_talken = tpi1_pao[1];
+wire       crtcGraphics = tpi1_pco[6];
 
 wire       coproEn = model & |copro;
 
@@ -136,11 +159,8 @@ assign ramOut = cpuDo;
 assign sysCycle = sysEnable ? preCycle : CYCLE_EXT0;
 assign pause_out = ~sysEnable;
 
-reg [2:0] rfsh_cycle = 0;
-reg       phase;
-
 always @(posedge clk_sys) begin
-   preCycle <= sysCycle_t'(preCycle + 5'd1);
+   preCycle <= preCycle + 5'd1;
    refresh <= 0;
 
    if (preCycle == PHASE_END) begin
@@ -168,13 +188,9 @@ always @(posedge clk_sys) begin
    end
 end
 
-reg [24:0] systemAddr;
-
 reg [15:0] cpuAddr;
 reg [7:0]  cpuPO;
-reg        cpuWe;
 reg [7:0]  cpuDi;
-reg [7:0]  cpuDo;
 reg        cpuSync;
 
 // ============================================================================
@@ -651,11 +667,8 @@ glb6551 acia (
 // ============================================================================
 
 reg  [7:0] tpi1Data;
-wire [7:0] tpi1_pao;
 wire [7:0] tpi1_pbo;
-wire [7:0] tpi1_pco;
 
-wire       ieee_talken =  tpi1_pao[1];
 wire       ieee_dirctl =  tpi1_pao[0];
 wire       ieee_atn    =  tpi1_pao[3] & (~ieee_dirctl | ieee_i.atn);
 wire       ieee_eoidir = (ieee_atn & ieee_talken) | (~ieee_atn & ~ieee_dirctl);
@@ -683,7 +696,6 @@ assign     iec_data_o  =  tpi1_pbo[5];
 wire       dramon      =  tpi1_pbo[4];
 
 wire       irq_tpi1    =  tpi1_pco[5];
-wire       crtcGraphics=  tpi1_pco[6];
 wire       statvid     =  tpi1_pco[6];
 wire       vicdotsel   =  tpi1_pco[7];
 
@@ -811,20 +823,6 @@ cbm_ii_keys keyboard (
 // ============================================================================
 // PLA, ROM and glue logic
 // ============================================================================
-
-reg [11:0] vidDi;
-
-reg        cs_ram;
-reg        cs_vic;
-reg        cs_crtc;
-reg        cs_sid;
-reg        cs_ipcia;
-reg        cs_cia;
-reg        cs_acia;
-reg        cs_tpi1;
-reg        cs_tpi2;
-
-reg        procvid;
 
 cbm2_buslogic buslogic (
    .model(model),
