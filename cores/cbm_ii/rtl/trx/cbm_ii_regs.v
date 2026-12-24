@@ -234,7 +234,7 @@ module cbm_ii_regs (
     assign irq = |(irq_en & cause);
     assign rdata = q_p6 ? px_rdata : q;
 
-    wire [31:0] id = 32'h204D4243;   // bytes "CBM2", byte 0 first
+    wire [31:0] id = 32'h324D4243;   // bytes "CBM2", byte 0 first
 
     always @(posedge clk) begin
         f_a <= frames;   f_b <= f_a;   if (f_a == f_b) f_q <= f_b;
