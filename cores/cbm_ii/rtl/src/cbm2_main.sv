@@ -65,16 +65,16 @@ module cbm2_main (
    output             ramCE,
    output             ramWE,
 
-   output             refresh,
+   output reg         refresh,
    output             io_cycle,
 
-   output             hsync,
-   output             vsync,
-   output             hblank,
-   output             vblank,
-   output       [7:0] r,
-   output       [7:0] g,
-   output       [7:0] b,
+   output reg         hsync,
+   output reg         vsync,
+   output reg         hblank,
+   output reg         vblank,
+   output reg   [7:0] r,
+   output reg   [7:0] g,
+   output reg   [7:0] b,
 
    output      [17:0] audio,
 
@@ -96,10 +96,12 @@ typedef enum bit[4:0] {
    CYCLE_VID4, CYCLE_VID5
 } sysCycle_t;
 
-sysCycle_t PHASE_START = sysCycle_t.first();
-wire [4:0] PHASE_END   = model ? sysCycle_t.last() : CYCLE_VID3;
+// Vivado rejects enum methods (.first/.last/.next/.prev). The cycle order is the enum order.
+localparam sysCycle_t PHASE_START = CYCLE_EXT0;
+wire [4:0] PHASE_END   = model ? CYCLE_VID5 : CYCLE_VID3;
 
-sysCycle_t sysCycle, preCycle;
+wire sysCycle_t sysCycle;
+reg  sysCycle_t preCycle;
 reg        reset = 0;
 reg        sysEnable;
 reg        sys2MHz;
@@ -119,9 +121,9 @@ wire cpuPhase   = phase | (sys2MHz & (model | ~(cs_vic | cs_sid)));
 wire cpu_cycle  = sysCycle >= CYCLE_CPU0 && sysCycle <= CYCLE_CPU3 && cpuPhase;
 
 wire enableVic  = sysCycle == CYCLE_VID3;
-wire enableCrtc = sysCycle == CYCLE_VID0.prev();
+wire enableCrtc = sysCycle == CYCLE_EXT7;
 wire enableIO_n = sysCycle == CYCLE_CPU2        && cpuPhase;
-wire enableIO_p = sysCycle == CYCLE_CPU3.next() && cpuPhase;
+wire enableIO_p = sysCycle == CYCLE_EXT4        && cpuPhase;
 wire enableCpu  = sysCycle == CYCLE_CPU3        && cpuPhase;
 wire pulseWr_io = enableCpu && cpuWe;
 
@@ -138,7 +140,7 @@ reg [2:0] rfsh_cycle = 0;
 reg       phase;
 
 always @(posedge clk_sys) begin
-   preCycle <= preCycle.next();
+   preCycle <= sysCycle_t'(preCycle + 5'd1);
    refresh <= 0;
 
    if (preCycle == PHASE_END) begin
