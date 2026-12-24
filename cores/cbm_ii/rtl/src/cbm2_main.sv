@@ -128,6 +128,8 @@ wire [7:0] tpi1_pao;
 wire [7:0] tpi1_pco;
 wire       ieee_talken = tpi1_pao[1];
 wire       crtcGraphics = tpi1_pco[6];
+wire       irq_tpi1 = tpi1_pco[5];
+wire       statvid = tpi1_pco[6];
 
 wire       coproEn = model & |copro;
 
@@ -197,8 +199,12 @@ reg        cpuSync;
 // CPU
 // ============================================================================
 
-wire irq_n = irq_tpi1 & irq_vic;
-wire rdy   = vicrdy & refrdy;
+reg        baLoc;
+reg        irq_vic;
+reg        refrdy;
+wire       vicrdy = model | baLoc | (statvid & ~procvid);
+wire       irq_n = irq_tpi1 & irq_vic;
+wire       rdy   = vicrdy & refrdy;
 
 cpu_6509 cpu (
    .widePO(1'b0),
@@ -221,7 +227,6 @@ cpu_6509 cpu (
 );
 
 reg  [4:0] refen_cnt;
-reg        refrdy;
 reg        busy2_n = 1;
 reg        p2refgnt = 1;
 
@@ -247,9 +252,7 @@ end
 // VIC-II
 // ============================================================================
 
-reg        baLoc;
 reg        aec;
-reg        irq_vic;
 
 reg [15:0] vicAddr;
 
@@ -260,8 +263,6 @@ reg        vicHSync;
 reg        vicVSync;
 
 reg [7:0]  vicR, vicG, vicB;
-
-wire       vicrdy = model | baLoc | (statvid & ~procvid);
 
 video_vicii_656x #(
    .registeredAddress("true"),
@@ -432,6 +433,9 @@ end
 // ============================================================================
 
 reg  [7:0] sidData;
+reg  [7:0] cia_pao;
+
+wire [1:0] paddle = cia_pao[1:0] & (ieee_i.data[1:0] | {2{ieee_talken}});
 
 wire [7:0] pot_x1 = ~model & paddle[0] ? ~pot1 : 8'hff;
 wire [7:0] pot_y1 = ~model & paddle[0] ? ~pot2 : 8'hff;
@@ -563,12 +567,10 @@ end
 wire         irq_cia;
 reg    [7:0] ciaData;
 
-reg    [7:0] cia_pao;
 reg    [7:0] cia_pbo;
 
 wire   [7:0] joy_trig    = ~{joyb[4] & joy_en, joya[4] & joy_en, 6'b000000};
 wire   [7:0] joy_dir     = ~({joyb[3:0], joya[3:0]} & {8{joy_en}});
-wire   [1:0] paddle      = cia_pao[1:0] & (ieee_i.data[1:0] | {2{ieee_talken}});
 
 assign       ieee_o.data = (cia_pao & joy_trig) | {8{~ieee_talken}};
 
@@ -695,8 +697,6 @@ assign     iec_clk_o   =  tpi1_pbo[7];
 assign     iec_data_o  =  tpi1_pbo[5];
 wire       dramon      =  tpi1_pbo[4];
 
-wire       irq_tpi1    =  tpi1_pco[5];
-wire       statvid     =  tpi1_pco[6];
 wire       vicdotsel   =  tpi1_pco[7];
 
 mos_tpi tpi1 (

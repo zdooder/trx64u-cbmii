@@ -48,9 +48,9 @@ endmodule
 // T134 (TREX): the two altsyncram wrappers of the origin are replaced by inferred true dual port block RAMs (same ports, same registered reads).
 // The origin's INITFILE (.mif DOS / controller ROMs) is not used: Commodore ROM bytes are not in this repository, the application loads them (rom_wr).
 module ieeedrv_rom #(
-	parameter DATAWIDTH,
-	parameter ADDRWIDTH,
-	parameter NUMWORDS,
+	parameter DATAWIDTH = 8,
+	parameter ADDRWIDTH = 14,
+	parameter NUMWORDS = 1 << ADDRWIDTH,
 	parameter INITFILE="UNUSED"
 )(
 	input	                     clock_a,
@@ -80,8 +80,8 @@ end
 endmodule
 
 module ieeedrv_mem #(
-	parameter DATAWIDTH,
-	parameter ADDRWIDTH
+	parameter DATAWIDTH = 8,
+	parameter ADDRWIDTH = 13
 )(
 	input	                     clock_a,
 	input	     [ADDRWIDTH-1:0] address_a,

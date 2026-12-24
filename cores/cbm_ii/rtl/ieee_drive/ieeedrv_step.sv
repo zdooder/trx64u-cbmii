@@ -49,6 +49,10 @@ wire [8:0] DIR_HTRACK = 9'(drv_type ? 17*2 : 38*4);  // Directory half/quarter t
 // `ce` pulses to wait after drive stops writing before flushing buffer if controller is idle
 localparam SAVE_DELAY = 8_000_000;  // 0.5 seconds = 2.5 rotations at 300 RPM
 
+reg  [8:0] htrack;
+reg  [7:0] track_r;
+reg [18:0] change_cnt;
+
 // max `ce` pulses between stepper pulses
 wire [18:0] CHANGE_DELAY = 19'(drv_type ? 'h4_0000 : 'h2_0000);
 
@@ -59,10 +63,6 @@ assign track_changing = |change_cnt;
 assign track = track_changing ? track_r 
 										: (drv_type ? 8'(htrack[7:1] + SIDE0_START)
 														: 8'(htrack[8:2] + (hd ? SIDE1_START : SIDE0_START)));
-
-reg  [8:0] htrack;
-reg  [7:0] track_r;
-reg [18:0] change_cnt;
 
 always @(posedge clk_sys) begin
 	reg [22:0] save_cnt;

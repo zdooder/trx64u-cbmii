@@ -14,7 +14,8 @@
  */
 
 module ieeedrv_logic #(
-	parameter SUBDRV=2
+	parameter SUBDRV=2,
+	parameter NS = SUBDRV-1
 )(
    input              clk_sys,
    input              reset,
@@ -61,7 +62,21 @@ module ieeedrv_logic #(
 	output             drv_sync_o
 );
 
-localparam NS = SUBDRV-1;
+wire [23:0] un1_a;
+wire  [7:0] un1_do;
+wire        un1_rw;
+wire [7:0] uf1_data;
+wire [7:0] ue1_data;
+wire       ue1_irq;
+wire       atni = bus_i.atn;
+wire [23:0] uc3_a;
+wire  [7:0] uc3_do;
+wire        uc3_rw;
+wire   [7:0] uc5_data;
+wire   [7:0] ud5_data;
+wire  [7:0] un1_ram_data;
+wire  [7:0] uc3_ram_data;
+wire         uc5_irq;
 
 assign dos_addr = un1_a[13:0];
 assign ctl_addr = uc3_a[10:0];
@@ -88,10 +103,6 @@ wire  [7:0] un1_di =
 	 un1_rom_cs ? dos_data :
 	 8'hFF;
 
-wire [23:0] un1_a;
-wire  [7:0] un1_do;
-wire        un1_rw;
-
 wire [7:0] un1_a_hi;   // T65's address port is 24 bit (T134: named, no truncation)
 T65 un1
 (
@@ -111,7 +122,6 @@ T65 un1
 // RIOT1 (6532) UF1: IEEE-488 data
 // ====================================================================
 
-wire [7:0] uf1_data;
 wire [7:0] uf1_pao;
 wire [7:0] uf1_pbo;
 
@@ -141,8 +151,6 @@ M6532 uf1
 // RIOT2 (6532) UE1: IEEE-488 control, leds, drive number
 // ====================================================================
 
-wire [7:0] ue1_data;
-wire       ue1_irq;
 wire [7:0] ue1_pao;
 wire [7:0] ue1_pbo;
 
@@ -154,7 +162,6 @@ generate
 	end
 endgenerate
 
-wire       atni = bus_i.atn;
 wire       eoii = bus_i.eoi;
 wire       davi = bus_i.dav;
 wire       rdfi = bus_i.nrfd;
@@ -214,10 +221,6 @@ wire  [7:0] uc3_di =
 	 uc5_rom_cs ? ctl_data :
 	 8'hFF;
 
-wire [23:0] uc3_a;
-wire  [7:0] uc3_do;
-wire        uc3_rw;
-
 wire [7:0] uc3_a_hi;   // T65's address port is 24 bit (T134: named, no truncation)
 T65 uc3
 (
@@ -237,12 +240,10 @@ T65 uc3
 // RRIOT (6530) UC5
 // ====================================================================
 
-wire   [7:0] uc5_data;
-
 wire   [7:0] dat_do;
 wire   [7:0] uc5_pbo;
 
-wire         uc5_irq = uc5_pbo[7];
+assign uc5_irq = uc5_pbo[7];
 
 reg   [NS:0] wps;
 
@@ -295,7 +296,6 @@ endgenerate
 // VIA (6522) UD5
 // ====================================================================
 
-wire [7:0] ud5_data;
 
 wire [7:0] ud5_pa_o;
 wire [7:0] ud5_pb_o;
@@ -346,9 +346,6 @@ ieeedrv_via6522 ud5
 // 2000-23FF   0800-0BFF   0800
 // 3000-33FF   0C00-0FFF   0C00
 // 4000-43FF   1000-13FF   0000
-
-wire  [7:0] un1_ram_data;
-wire  [7:0] uc3_ram_data;
 
 ieeedrv_mem #(8,12) ieeedrv_ram
 (

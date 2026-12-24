@@ -10,7 +10,7 @@ module sid_top
 	input         clk,
 	input         ce_1m,
 
-	input [N-1:0] cs,
+	input [(DUAL ? 2 : 1)-1:0] cs,
 	input         we,
 	input   [4:0] addr,
 	input   [7:0] data_in,
@@ -28,9 +28,9 @@ module sid_top
 	input  [17:0] ext_in_r,    // not used if DUAL is 0
 	output [17:0] audio_r,
 
-	input [N-1:0] filter_en,
-	input [N-1:0] mode,
-	input [(N*2)-1:0] cfg,
+	input [(DUAL ? 2 : 1)-1:0] filter_en,
+	input [(DUAL ? 2 : 1)-1:0] mode,
+	input [((DUAL ? 2 : 1)*2)-1:0] cfg,
 
 	input         ld_clk,
 	input  [11:0] ld_addr,
@@ -74,10 +74,10 @@ wire        voice_1_PA_MSB[N];
 wire        voice_2_PA_MSB[N];
 wire        voice_3_PA_MSB[N];
 
-wire  [7:0] _st_out[N*3];
-wire  [7:0] p_t_out[N*3];
-wire  [7:0] ps__out[N*3];
-wire  [7:0] pst_out[N*3];
+reg   [7:0] _st_out[N*3];
+reg   [7:0] p_t_out[N*3];
+reg   [7:0] ps__out[N*3];
+reg   [7:0] pst_out[N*3];
 wire [11:0] acc_t[N*3];
 
 reg  [17:0] audio[N];
@@ -223,7 +223,14 @@ generate
 endgenerate
 
 wire [15:0] F0;
+reg   [3:0] state;
 wire n = DUAL && state[3];
+
+wire  [7:0] f__st_out;
+wire  [7:0] f_p_t_out;
+wire  [7:0] f_ps__out;
+wire  [7:0] f_pst_out;
+reg  [11:0] f_acc_t;
 
 sid_tables #(MULTI_FILTERS) sid_tables
 (
@@ -245,13 +252,6 @@ sid_tables #(MULTI_FILTERS) sid_tables
 	.ld_data(ld_data),
 	.ld_wr(ld_wr)
 );
-
-wire  [7:0] f__st_out;
-wire  [7:0] f_p_t_out;
-wire  [7:0] f_ps__out;
-wire  [7:0] f_pst_out;
-reg  [11:0] f_acc_t;
-reg   [3:0] state;
 
 always @(posedge clk) begin
 	reg [2:0] v;

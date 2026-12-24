@@ -106,9 +106,8 @@ localparam DATA_SYNC_CODE   = 8'h07;
 localparam TEST_SYNC_CODE   = 8'h0F;
 
 reg bit_clk_en;
+integer sum = 0;
 always @(posedge clk_sys) begin
-	int       sum = 0;
-
 	reg [3:0] bit_clk_cnt;
 	reg       rw_r;
 
@@ -131,6 +130,11 @@ always @(posedge clk_sys) begin
 		end
 	end
 end
+
+reg  [7:0] buff_addr;
+wire [7:0] buff_do;
+reg  [7:0] buff_di;
+reg  [4:0] sector[SUBDRV];
 
 ieeedrv_mem #(8,13) buffer
 (
@@ -161,13 +165,8 @@ always @(posedge clk_sys) begin
 		trk_reset <= 0;
 end
 
-reg  [7:0] buff_addr;
-wire [7:0] buff_do;
-reg  [7:0] buff_di;
-
-reg  [4:0] sector[SUBDRV];
-
 typedef enum bit[3:0] {RW_RESET, RW_IDLE, R_SYNCHDR, R_SYNCDATA, R_SYNCTEST, R_HEADER, R_DATA, R_TAIL, R_TEST, W_SYNC, W_HEADER, W_DATA} rwState_t;
+rwState_t rwState = RW_RESET;
 
 always @(posedge clk_sys) begin
 	reg [3:0] bit_cnt;
@@ -176,8 +175,6 @@ always @(posedge clk_sys) begin
 	reg [7:0] chk;
 	reg [7:0] old_track;
 	reg       rw_l;
-
-	rwState_t rwState = RW_RESET;
 
 	buff_di <= 8'h00;
 	we <= 0;

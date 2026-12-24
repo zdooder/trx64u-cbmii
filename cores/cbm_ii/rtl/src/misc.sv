@@ -1,8 +1,8 @@
 // CBM-II misc memories, rewritten for Vivado: the MiSTer originals wrap Altera altsyncram.
 // Behaviour kept: registered read, one write port per array, true dual port for rom_mem.
 module rom_mem #(
-	parameter DATAWIDTH,
-	parameter ADDRWIDTH,
+	parameter DATAWIDTH = 8,
+	parameter ADDRWIDTH = 13,
 	parameter INITFILE="UNUSED"
 )(
 	input	                     clock_a,
@@ -28,8 +28,8 @@ module rom_mem #(
 endmodule
 
 module sram #(
-	parameter DATAWIDTH,
-	parameter ADDRWIDTH
+	parameter DATAWIDTH = 8,
+	parameter ADDRWIDTH = 11
 )(
 	input	                     clock_a,
 	input	     [ADDRWIDTH-1:0] address_a,

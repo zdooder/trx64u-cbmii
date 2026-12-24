@@ -15,7 +15,8 @@
  
 module ieeedrv_drv #(
 	parameter SUBDRV=2,
-	parameter PAUSE_CTL=0
+	parameter PAUSE_CTL=0,
+	parameter NS = SUBDRV-1
 )(
    input       [31:0] CLK,
 
@@ -57,8 +58,6 @@ module ieeedrv_drv #(
 	input              sd_buff_wr
 );
 
-localparam NS = SUBDRV-1;
-
 // ====================================================================
 // Reset
 // ====================================================================
@@ -76,6 +75,14 @@ always @(posedge clk_sys) begin
 end
 
 wire drv_reset = |drv_reset_cnt;
+
+wire [NS:0] led_act_o;
+wire        led_err_o;
+wire [NS:0] sd_busy, busy;
+wire [NS:0] track_changing;
+wire        drv_act, drv_changing;
+reg  [15:0] id_hdr;
+reg         id_wr;
 
 // ====================================================================
 // Leds
@@ -109,9 +116,6 @@ wire        drv_brdy_n;
 wire  [7:0] drv_dat_o;
 wire        drv_sync_o;
 wire        drv_error;
-
-wire [NS:0] led_act_o;
-wire        led_err_o;
 
 wire        halt_ctl = PAUSE_CTL && sd_busy[drv_act] && ~track_changing[drv_act];
 
@@ -168,8 +172,6 @@ ieeedrv_logic #(
 wire [NS:0] save_track;
 
 wire  [7:0] track[SUBDRV];
-wire [NS:0] track_changing;
-wire        drv_act, drv_changing;
 reg  [15:0] dsk_id[SUBDRV];
 reg   [7:0] drv_sd_buff_din;
 wire        drv_we;
@@ -228,7 +230,6 @@ generate
 	end
 endgenerate
 
-wire [NS:0] sd_busy, busy;
 wire  [7:0] ltrack;
 
 ieeedrv_sync #(SUBDRV) busy_sync(clk_sys, busy, sd_busy);
@@ -264,9 +265,6 @@ ieeedrv_track #(
 
 	.busy(busy)
 );
-
-reg  [15:0] id_hdr;
-reg         id_wr;
 
 ieeedrv_trkgen #(SUBDRV) drv_trkgen
 (

@@ -16,7 +16,13 @@
  module ieee_drive #(
 	parameter DRIVES=1,
 	parameter SUBDRV=2,
-	parameter PAUSE_CTL=0  // 1=pause controller while SD is busy (prevents timeouts if SD is slow)
+	parameter PAUSE_CTL=0,  // 1=pause controller while SD is busy (prevents timeouts if SD is slow)
+	parameter NDR = (DRIVES < 1) ? 1 : (DRIVES > 4) ? 4 : DRIVES,
+	parameter NSD = (SUBDRV < 1) ? 1 : (SUBDRV > 2) ? 2 : SUBDRV,
+	parameter NBD = NDR*NSD,
+	parameter ND  = NDR - 1,
+	parameter NS  = NSD - 1,
+	parameter NB  = NBD - 1
 )(
 	input       [31:0] CLK,
 
@@ -52,17 +58,9 @@
 	input        [7:0] rom_data
 );
 
-localparam NDR = (DRIVES < 1) ? 1 : (DRIVES > 4) ? 4 : DRIVES;  // number of drives
-localparam NSD = (SUBDRV < 1) ? 1 : (SUBDRV > 2) ? 2 : SUBDRV;  // number of subunits per drive
-localparam NBD = NDR*NSD;                                       // number of block devices
-
-localparam ND  = NDR - 1;
-localparam NS  = NSD - 1;
-localparam NB  = NBD - 1;
-
 reg ce;
+integer sum = 0;
 always @(posedge clk_sys) begin
-	int sum = 0;
 
 	ce <= 0;
 	sum = sum + 16_000_000;
@@ -92,9 +90,9 @@ ieeedrv_bus_sync bus_sync(clk_sys, bus_i, drv_bus_i);
 
 wire [NS:0] led_act[NDR];
 wire [ND:0] led_err;
+reg [21:0] err_count;
 wire        blink_err = err_count[21];
 
-reg [21:0] err_count;
 always @(posedge clk_sys) begin
 	// when led_err is high, blink MiSTer led
 	if (ce) begin

@@ -14,7 +14,8 @@
  */
 
 module ieeedrv_track #(
-	parameter SUBDRV=2
+	parameter SUBDRV=2,
+	parameter NS = SUBDRV-1
 )(
 	input             clk_sys,
 	input             reset,
@@ -44,8 +45,6 @@ module ieeedrv_track #(
 
 	output reg [NS:0] busy
 );
-
-localparam NS = SUBDRV-1;
 
 wire [NS:0] mounted_s;
 wire        reset_s, drv_sel_s, save_track_s;
@@ -115,11 +114,12 @@ always @(posedge clk_sys) begin
 	sd_wr[drv] <= 1;
 
 
+reg old_save_track = 0;
+reg resetting = 0;
+
 always @(posedge clk_sys) begin
 	reg [NS:0] old_mounted, update;
 	reg        old_ack;
-	reg        old_save_track = 0;
-	reg        resetting = 0;
 
 	old_mounted <= mounted_s;
 	for (integer cd=0; cd<SUBDRV; cd=cd+1)
